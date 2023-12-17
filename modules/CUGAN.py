@@ -34,7 +34,7 @@ def modelOptions(self):
         self.ui.RifeStart.clicked.disconnect()
     except:
         pass
-    self.ui.Rife_Model.currentIndexChanged.connect((self.greyOutRealSRTimes))
+    self.ui.Rife_Model.setEnabled(True)
     self.ui.RifeStart.clicked.connect(lambda: upscale.start_upscale(self,'realcugan-ncnn-vulkan'))
     self.ui.Rife_Times.clear()
     
@@ -44,4 +44,6 @@ def modelOptions(self):
     self.ui.Rife_Times.setCurrentIndex(0)
     self.ui.denoiseLevelLabel.show()
     self.ui.denoiseLevelSpinBox.show()
-
+    self.ui.Rife_Times.setEnabled(True)
+                
+ 
