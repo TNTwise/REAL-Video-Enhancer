@@ -26,7 +26,7 @@ homedir = os.path.expanduser(r"~")
 def modelOptions(self):
     settings = Settings()
     self.times = 2
-    log("Model: RIFE")
+    log("Model: RIFE-CUDA")
     self.render = "rife"
 
     self.ui.FPSToSign.hide()
