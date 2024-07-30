@@ -146,9 +146,6 @@ class IFNet(nn.Module):
 
     def forward(self, img0, img1, timestep, tenFlow_div, backwarp_tenGrid):
         h, w = img0.shape[2], img0.shape[3]
-        tenFlow_div = tenFlow_div.reshape(1, 2, 1, 1)
-        multiply = tenFlow_div.reshape(1, 2, 1, 1)
-        grid = backwarp_tenGrid
 
         # cant be cached
         imgs = torch.cat([img0, img1], dim=1)
@@ -232,7 +229,7 @@ class IFNet(nn.Module):
                         torch.split(flows, [2, 2], dim=1)[::-1], dim=1
                     )
             precomp = (
-                (grid + flows.reshape((2, 2, h, w)) * multiply)
+                (backwarp_tenGrid + flows.reshape((2, 2, h, w)) * tenFlow_div)
                 .permute(0, 2, 3, 1)
                 .to(dtype=self.dtype)
             )
