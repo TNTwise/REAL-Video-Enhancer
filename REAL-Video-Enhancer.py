@@ -637,6 +637,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             hdrMode=hdrmode,
             overrideUpscaleScale=upscaleTimes,
             encoderCommand=self.EncoderCommand.text(),
+            inputFilters=self.inputFiltersText.text().strip(),
         )
 
     def addToRenderQueue(self):

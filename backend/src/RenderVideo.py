@@ -78,6 +78,7 @@ class Render:
         start_time=None,
         end_time=None,
         custom_encoder: str = "libx264",
+        input_filters: str | None = None,
         pixelFormat: str = "yuv420p",
         benchmark: bool = False,
         overwrite: bool = False,
@@ -243,6 +244,7 @@ class Render:
             color_transfer=color_transfer,
             input_pixel_format=input_pix_fmt,
             ffmpeg_path=ffmpeg_path,
+            input_filters=input_filters,
         )
 
         self.writeBuffer = FFmpegWrite(
