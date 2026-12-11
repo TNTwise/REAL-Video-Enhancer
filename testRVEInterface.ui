@@ -2781,6 +2781,25 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                          </spacer>
                                         </item>
                                         <item>
+                                         <widget class="QSpinBox" name="video_quality_custom">
+                                          <property name="visible">
+                                           <bool>false</bool>
+                                          </property>
+                                          <property name="toolTip">
+                                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Custom quality:&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;     -&lt;/span&gt; The CRF value (-cq for NVENC). Lower is better quality and a bigger file.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;     -&lt;/span&gt; x264/x265: 0-51, about 18 looks transparent. VP9/AV1: 0-63.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;     -&lt;/span&gt; ProRes, UTVideo and FFV1 have no CRF and use their defaults.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                                          </property>
+                                          <property name="prefix">
+                                           <string>CRF </string>
+                                          </property>
+                                          <property name="maximum">
+                                           <number>63</number>
+                                          </property>
+                                          <property name="value">
+                                           <number>18</number>
+                                          </property>
+                                         </widget>
+                                        </item>
+                                        <item>
                                          <widget class="QComboBox" name="video_quality">
                                           <property name="minimumSize">
                                            <size>
@@ -2816,6 +2835,11 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                           <item>
                                            <property name="text">
                                             <string>Low</string>
+                                           </property>
+                                          </item>
+                                          <item>
+                                           <property name="text">
+                                            <string>Custom</string>
                                            </property>
                                           </item>
                                          </widget>

@@ -11,7 +11,8 @@ class FFMpegCommand:
                  hdr_mode: bool,
                  color_space: str,
                  color_primaries: str,
-                 color_transfer: str,):
+                 color_transfer: str,
+                 custom_quality: int | None = None,):
         self._video_encoder = video_encoder
         self._video_encoder_speed = video_encoder_speed
         self._video_quality = video_quality
@@ -23,6 +24,7 @@ class FFMpegCommand:
         self._color_primaries = color_primaries
         self._color_transfer = color_transfer
         self._subtitle_encoder = subtitle_encoder
+        self._custom_quality = custom_quality
     
     def _get_video_quality(self, 
                            quality: str,
@@ -45,6 +47,8 @@ class FFMpegCommand:
                 return medium_crf
             case "Low":
                 return low_crf
+            case "Custom" if self._custom_quality is not None:
+                return self._custom_quality
             case _:
                 return medium_crf
     
