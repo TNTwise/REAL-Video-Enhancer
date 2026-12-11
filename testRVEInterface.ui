@@ -2429,12 +2429,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                          <verstretch>0</verstretch>
                                         </sizepolicy>
                                        </property>
-                                       <property name="maximumSize">
-                                        <size>
-                                         <width>16777215</width>
-                                         <height>100</height>
-                                        </size>
-                                       </property>
                                        <layout class="QVBoxLayout" name="verticalLayout_9">
                                         <property name="leftMargin">
                                          <number>0</number>
@@ -2465,56 +2459,22 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                          <widget class="QWidget" name="widget_32" native="true">
                                           <layout class="QHBoxLayout" name="horizontalLayout_51">
                                            <item>
-                                            <widget class="QScrollArea" name="scrollArea_6">
-                                             <property name="sizePolicy">
-                                              <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                                               <horstretch>0</horstretch>
-                                               <verstretch>0</verstretch>
-                                              </sizepolicy>
-                                             </property>
+                                            <widget class="QPlainTextEdit" name="EncoderCommand">
                                              <property name="minimumSize">
                                               <size>
                                                <width>0</width>
-                                               <height>50</height>
+                                               <height>70</height>
                                               </size>
                                              </property>
                                              <property name="maximumSize">
                                               <size>
                                                <width>16777215</width>
-                                               <height>50</height>
+                                               <height>90</height>
                                               </size>
                                              </property>
-                                             <property name="verticalScrollBarPolicy">
-                                              <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+                                             <property name="lineWrapMode">
+                                              <enum>QPlainTextEdit::LineWrapMode::WidgetWidth</enum>
                                              </property>
-                                             <property name="horizontalScrollBarPolicy">
-                                              <enum>Qt::ScrollBarPolicy::ScrollBarAsNeeded</enum>
-                                             </property>
-                                             <property name="widgetResizable">
-                                              <bool>true</bool>
-                                             </property>
-                                             <widget class="QWidget" name="scrollAreaWidgetContents_6">
-                                              <property name="geometry">
-                                               <rect>
-                                                <x>0</x>
-                                                <y>0</y>
-                                                <width>918</width>
-                                                <height>48</height>
-                                               </rect>
-                                              </property>
-                                              <layout class="QHBoxLayout" name="horizontalLayout_54">
-                                               <item>
-                                                <widget class="QLineEdit" name="EncoderCommand">
-                                                 <property name="minimumSize">
-                                                  <size>
-                                                   <width>900</width>
-                                                   <height>30</height>
-                                                  </size>
-                                                 </property>
-                                                </widget>
-                                               </item>
-                                              </layout>
-                                             </widget>
                                             </widget>
                                            </item>
                                            <item>
@@ -2995,6 +2955,91 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                           </item>
                                          </widget>
                                         </item>
+                                       </layout>
+                                      </widget>
+                                     </item>
+                                     <item>
+                                      <widget class="QWidget" name="resizeContainer" native="true">
+                                       <layout class="QHBoxLayout" name="resizeLayout">
+                                         <item>
+                                          <widget class="QLabel" name="resizeLabel">
+                                           <property name="font">
+                                            <font>
+                                             <pointsize>12</pointsize>
+                                            </font>
+                                           </property>
+                                           <property name="text">
+                                            <string>Resize</string>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QCheckBox" name="resizeCheckBox">
+                                           <property name="toolTip">
+                                            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Resize:&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;     -&lt;/span&gt; Adds a final lanczos scale filter (BT.709, TV range, square pixels) to the encoder command.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;     -&lt;/span&gt; Width and height default to the output size. A value of 0 keeps that dimension.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                                           </property>
+                                           <property name="text">
+                                            <string/>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <spacer name="resizeSpacer">
+                                           <property name="orientation">
+                                            <enum>Qt::Orientation::Horizontal</enum>
+                                           </property>
+                                           <property name="sizeHint" stdset="0">
+                                            <size>
+                                             <width>40</width>
+                                             <height>20</height>
+                                            </size>
+                                           </property>
+                                          </spacer>
+                                         </item>
+                                         <item>
+                                          <widget class="QLabel" name="resizeWidthLabel">
+                                           <property name="font">
+                                            <font>
+                                             <pointsize>10</pointsize>
+                                            </font>
+                                           </property>
+                                           <property name="text">
+                                            <string>Width</string>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QSpinBox" name="resizeWidthSpinBox">
+                                           <property name="enabled">
+                                            <bool>false</bool>
+                                           </property>
+                                           <property name="maximum">
+                                            <number>16384</number>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QLabel" name="resizeHeightLabel">
+                                           <property name="font">
+                                            <font>
+                                             <pointsize>10</pointsize>
+                                            </font>
+                                           </property>
+                                           <property name="text">
+                                            <string>Height</string>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QSpinBox" name="resizeHeightSpinBox">
+                                           <property name="enabled">
+                                            <bool>false</bool>
+                                           </property>
+                                           <property name="maximum">
+                                            <number>16384</number>
+                                           </property>
+                                          </widget>
+                                         </item>
                                        </layout>
                                       </widget>
                                      </item>

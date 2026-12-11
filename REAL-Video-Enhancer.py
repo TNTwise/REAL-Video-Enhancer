@@ -365,9 +365,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             interpolateTimes = self.getInterpolationMultiplier(interpolateModelName)
             scale = self.getUpscaleModelScale(upscaleModelName)
             new_bitrate = 8 if "10" not in self.settingsTab.in_pix_fmt else 10
+            outputWidth = self.videoWidth * scale
+            outputHeight = self.videoHeight * scale
+            self.settingsTab.updateResizeDefaults(outputWidth, outputHeight)
+            resolutionText = f"{outputWidth}x{outputHeight}"
+            if self.resizeCheckBox.isChecked():
+                resizeWidth = self.resizeWidthSpinBox.value() or outputWidth
+                resizeHeight = self.resizeHeightSpinBox.value() or outputHeight
+                resolutionText += f" -> {resizeWidth}x{resizeHeight} (resized)"
             inputText = (
                 f"FPS: {round(self.videoFps, 0)} -> {round(self.videoFps * interpolateTimes, 0) if not self.sloMoModeCheckBox.isChecked() else round(self.videoFps, 0)}\n"
-                + f"Resolution: {self.videoWidth}x{self.videoHeight} -> {self.videoWidth * scale}x{self.videoHeight * scale}\n"
+                + f"Resolution: {self.videoWidth}x{self.videoHeight} -> {resolutionText}\n"
                 + f"Frame Count: {self.videoFrameCount} -> {int(round(self.videoFrameCount * interpolateTimes, 0))}\n"
                 + f"Encoder: {self.videoEncoder} -> {self.settings.settings['encoder']}\n"
                 + f"Container: {self.videoContainer} -> {self.settings.settings['video_container']}\n"
@@ -636,7 +644,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             sceneChangeModelFile=scene_detect_model_file,
             hdrMode=hdrmode,
             overrideUpscaleScale=upscaleTimes,
-            encoderCommand=self.EncoderCommand.text(),
+            encoderCommand=self.EncoderCommand.toPlainText(),
         )
 
     def addToRenderQueue(self):
