@@ -105,7 +105,7 @@ class SettingsTab:
             self.color_primaries,
             self.color_transfer,  
         ).build_command()
-        self.parent.EncoderCommand.setText(" ".join(command))
+        self.parent.EncoderCommand.setPlainText(" ".join(command))
         self.parent.updateVideoGUIText()
          
 
