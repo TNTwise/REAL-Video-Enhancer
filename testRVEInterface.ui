@@ -2959,6 +2959,91 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                       </widget>
                                      </item>
                                      <item>
+                                      <widget class="QWidget" name="resizeContainer" native="true">
+                                       <layout class="QHBoxLayout" name="resizeLayout">
+                                         <item>
+                                          <widget class="QLabel" name="resizeLabel">
+                                           <property name="font">
+                                            <font>
+                                             <pointsize>12</pointsize>
+                                            </font>
+                                           </property>
+                                           <property name="text">
+                                            <string>Resize</string>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QCheckBox" name="resizeCheckBox">
+                                           <property name="toolTip">
+                                            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Resize:&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;     -&lt;/span&gt; Adds a final lanczos scale filter (BT.709, TV range, square pixels) to the encoder command.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;     -&lt;/span&gt; Width and height default to the output size. A value of 0 keeps that dimension.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                                           </property>
+                                           <property name="text">
+                                            <string/>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <spacer name="resizeSpacer">
+                                           <property name="orientation">
+                                            <enum>Qt::Orientation::Horizontal</enum>
+                                           </property>
+                                           <property name="sizeHint" stdset="0">
+                                            <size>
+                                             <width>40</width>
+                                             <height>20</height>
+                                            </size>
+                                           </property>
+                                          </spacer>
+                                         </item>
+                                         <item>
+                                          <widget class="QLabel" name="resizeWidthLabel">
+                                           <property name="font">
+                                            <font>
+                                             <pointsize>10</pointsize>
+                                            </font>
+                                           </property>
+                                           <property name="text">
+                                            <string>Width</string>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QSpinBox" name="resizeWidthSpinBox">
+                                           <property name="enabled">
+                                            <bool>false</bool>
+                                           </property>
+                                           <property name="maximum">
+                                            <number>16384</number>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QLabel" name="resizeHeightLabel">
+                                           <property name="font">
+                                            <font>
+                                             <pointsize>10</pointsize>
+                                            </font>
+                                           </property>
+                                           <property name="text">
+                                            <string>Height</string>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                         <item>
+                                          <widget class="QSpinBox" name="resizeHeightSpinBox">
+                                           <property name="enabled">
+                                            <bool>false</bool>
+                                           </property>
+                                           <property name="maximum">
+                                            <number>16384</number>
+                                           </property>
+                                          </widget>
+                                         </item>
+                                       </layout>
+                                      </widget>
+                                     </item>
+                                     <item>
                                       <widget class="QWidget" name="widget_20" native="true">
                                        <layout class="QHBoxLayout" name="horizontalLayout_34">
                                         <item>

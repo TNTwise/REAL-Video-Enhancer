@@ -45,9 +45,63 @@ class SettingsTab:
         self.parent.pytorch_gpu_id.setMaximum(total_pytorch_gpus)
         self.parent.ncnn_gpu_id.setMaximum(total_ncnn_gpus)
         self.parent.openRVEFolderBtn.clicked.connect(lambda:open_folder(currentDirectory()))
-        
+
+        # final resize filter, prefixed onto the encoder command when enabled
+        self.resizePrefix = ""  # the -vf prefix currently in the encoder command
+        self.resizeOverridden = False  # True once the user edits width/height
+        self.parent.resizeCheckBox.toggled.connect(self.onResizeToggled)
+        self.parent.resizeWidthSpinBox.valueChanged.connect(self.onResizeSizeEdited)
+        self.parent.resizeHeightSpinBox.valueChanged.connect(self.onResizeSizeEdited)
 
         self.updateFFMpegCommand()
+
+    def onResizeToggled(self, checked: bool):
+        self.parent.resizeWidthSpinBox.setEnabled(checked)
+        self.parent.resizeHeightSpinBox.setEnabled(checked)
+        self.applyResizeFilter()
+        self.parent.updateVideoGUIText()
+
+    def onResizeSizeEdited(self):
+        # only called on user edits; defaults are set with signals blocked
+        self.resizeOverridden = True
+        self.applyResizeFilter()
+        self.parent.updateVideoGUIText()
+
+    def updateResizeDefaults(self, width: int, height: int):
+        """
+        Sets the resize width/height to the output size, unless the user has overridden them.
+        """
+        if self.resizeOverridden:
+            return
+        for spinBox, value in (
+            (self.parent.resizeWidthSpinBox, width),
+            (self.parent.resizeHeightSpinBox, height),
+        ):
+            spinBox.blockSignals(True)
+            spinBox.setValue(int(value))
+            spinBox.blockSignals(False)
+        self.applyResizeFilter()
+
+    def buildResizeFilter(self) -> str:
+        width = self.parent.resizeWidthSpinBox.value()
+        height = self.parent.resizeHeightSpinBox.value()
+        return (
+            f"-vf scale={width}:{height}"
+            ":flags=lanczos+accurate_rnd+full_chroma_int"
+            ":out_color_matrix=bt709:out_range=tv,setsar=1 "
+        )
+
+    def applyResizeFilter(self):
+        """
+        Replaces the resize prefix in the encoder command, keeping any manual edits to the rest of it.
+        """
+        text = self.parent.EncoderCommand.toPlainText()
+        if self.resizePrefix and text.startswith(self.resizePrefix):
+            text = text[len(self.resizePrefix):]
+        self.resizePrefix = (
+            self.buildResizeFilter() if self.parent.resizeCheckBox.isChecked() else ""
+        )
+        self.parent.EncoderCommand.setPlainText(self.resizePrefix + text)
 
     def updateFFMpegCommand(self):
         """
@@ -71,6 +125,7 @@ class SettingsTab:
         if input_file and len(input_file) > 1: # caching is nice
             if self.input_file != input_file:
                 self.input_file = input_file
+                self.resizeOverridden = False  # new video, follow its output size again
                 self.ffmpegInfoWrapper = VideoLoader(self.input_file)
                 self.ffmpegInfoWrapper.loadVideo()
                 self.ffmpegInfoWrapper.getData()
@@ -105,7 +160,9 @@ class SettingsTab:
             self.color_primaries,
             self.color_transfer,  
         ).build_command()
+        self.resizePrefix = ""  # the command is regenerated, so there is no prefix to replace
         self.parent.EncoderCommand.setPlainText(" ".join(command))
+        self.applyResizeFilter()
         self.parent.updateVideoGUIText()
          
 
