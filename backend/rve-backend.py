@@ -157,6 +157,7 @@ class HandleApplication:
             audio_bitrate=self.args.audio_bitrate,
             benchmark=self.args.benchmark,
             custom_encoder=self.args.custom_encoder,
+            input_filters=self.args.input_filters,
             border_detect=self.args.border_detect,
             hdr_mode=self.args.hdr_mode,
             pixelFormat=self.args.video_pixel_format,
@@ -377,6 +378,12 @@ class HandleApplication:
         parser.add_argument(
             "--custom_encoder",
             help="custom encoder",
+            default=None,
+            type=str,
+        )
+        parser.add_argument(
+            "--input_filters",
+            help="extra ffmpeg filters applied first when reading the input, must keep frame size and frame count",
             default=None,
             type=str,
         )
