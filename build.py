@@ -45,11 +45,13 @@ def download_file(url, destination):
 
 def get_libxcb_cursor_binary():
     try:
-        if CPU_ARCH == "x86_64":
-            input_file = '/usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0'
-        else:
-            input_file = '/usr/lib/aarch64-linux-gnu/libxcb-cursor.so.0'
-        if not os.path.isfile(input_file):
+        candidates = [
+            f'/usr/lib/{CPU_ARCH}-linux-gnu/libxcb-cursor.so.0',  # Debian/Ubuntu
+            '/usr/lib64/libxcb-cursor.so.0',  # Fedora/RHEL/openSUSE
+            '/usr/lib/libxcb-cursor.so.0',  # Arch
+        ]
+        input_file = next((c for c in candidates if os.path.isfile(c)), None)
+        if input_file is None:
             raise FileNotFoundError("Unable to build as libxcbcursor is not installed!")
         
     except FileNotFoundError:
