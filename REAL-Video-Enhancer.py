@@ -636,7 +636,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             sceneChangeModelFile=scene_detect_model_file,
             hdrMode=hdrmode,
             overrideUpscaleScale=upscaleTimes,
-            encoderCommand=self.EncoderCommand.text(),
+            encoderCommand=self.EncoderCommand.toPlainText(),
         )
 
     def addToRenderQueue(self):

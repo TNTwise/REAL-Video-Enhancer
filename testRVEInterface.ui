@@ -2429,12 +2429,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                          <verstretch>0</verstretch>
                                         </sizepolicy>
                                        </property>
-                                       <property name="maximumSize">
-                                        <size>
-                                         <width>16777215</width>
-                                         <height>100</height>
-                                        </size>
-                                       </property>
                                        <layout class="QVBoxLayout" name="verticalLayout_9">
                                         <property name="leftMargin">
                                          <number>0</number>
@@ -2465,56 +2459,22 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                          <widget class="QWidget" name="widget_32" native="true">
                                           <layout class="QHBoxLayout" name="horizontalLayout_51">
                                            <item>
-                                            <widget class="QScrollArea" name="scrollArea_6">
-                                             <property name="sizePolicy">
-                                              <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                                               <horstretch>0</horstretch>
-                                               <verstretch>0</verstretch>
-                                              </sizepolicy>
-                                             </property>
+                                            <widget class="QPlainTextEdit" name="EncoderCommand">
                                              <property name="minimumSize">
                                               <size>
                                                <width>0</width>
-                                               <height>50</height>
+                                               <height>70</height>
                                               </size>
                                              </property>
                                              <property name="maximumSize">
                                               <size>
                                                <width>16777215</width>
-                                               <height>50</height>
+                                               <height>90</height>
                                               </size>
                                              </property>
-                                             <property name="verticalScrollBarPolicy">
-                                              <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+                                             <property name="lineWrapMode">
+                                              <enum>QPlainTextEdit::LineWrapMode::WidgetWidth</enum>
                                              </property>
-                                             <property name="horizontalScrollBarPolicy">
-                                              <enum>Qt::ScrollBarPolicy::ScrollBarAsNeeded</enum>
-                                             </property>
-                                             <property name="widgetResizable">
-                                              <bool>true</bool>
-                                             </property>
-                                             <widget class="QWidget" name="scrollAreaWidgetContents_6">
-                                              <property name="geometry">
-                                               <rect>
-                                                <x>0</x>
-                                                <y>0</y>
-                                                <width>918</width>
-                                                <height>48</height>
-                                               </rect>
-                                              </property>
-                                              <layout class="QHBoxLayout" name="horizontalLayout_54">
-                                               <item>
-                                                <widget class="QLineEdit" name="EncoderCommand">
-                                                 <property name="minimumSize">
-                                                  <size>
-                                                   <width>900</width>
-                                                   <height>30</height>
-                                                  </size>
-                                                 </property>
-                                                </widget>
-                                               </item>
-                                              </layout>
-                                             </widget>
                                             </widget>
                                            </item>
                                            <item>
