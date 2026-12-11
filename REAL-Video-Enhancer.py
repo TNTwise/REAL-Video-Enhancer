@@ -46,7 +46,7 @@ from src.DownloadModels import DownloadModel
 from src.DownloadDeps import Dependency, Python, DownloadDependencies
 from src.ui.ProcessTab import ProcessTab
 from src.ui.DownloadTab import DownloadTab
-from src.ui.SettingsTab import SettingsTab, Settings
+from src.ui.SettingsTab import SettingsTab, Settings, getDeinterlaceFilter
 from src.ui.HomeTab import HomeTab
 from src.Backendhandler import BackendHandler
 from src.ModelHandler import totalModels
@@ -103,6 +103,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.videoWidth = None
         self.videoHeight = None
         self.isVideoLoaded = False
+        self.videoFieldOrder = "unknown"
+        self.videoFieldOrderSource = "flag"
         self.anyBackendsInstalled = True
         self.videoLength = 1
         self.batchVideos = []
@@ -375,10 +377,36 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 + f"Pixel Format: {self.settingsTab.in_pix_fmt} -> {self.settingsTab.out_pixel_fmt}\n"
                 + f"HDR: {self.videoHDR} -> {self.videoHDR if self.settings.settings['auto_hdr_mode'] == 'True' else 'False'}\n"
                 + f"Bit Depth: {self.videoBitDepth} bit -> {new_bitrate if self.settings.settings['auto_hdr_mode'] == 'True' else 8} bit\n"
+                + f"Scan: {self.getScanText()}\n"
             )
             
             self.inputVideoInfoTextEdit.setFontPointSize(10)
             self.inputVideoInfoTextEdit.setText(inputText)
+
+    def getDeinterlaceFilter(self):
+        return getDeinterlaceFilter(self.deinterlaceComboBox.currentText(), self.videoFieldOrder)
+
+    def getInputFilters(self):
+        """
+        The filters applied when the source is read: deinterlacing first, then the user's own Input Filters.
+        """
+        filters = [self.getDeinterlaceFilter(), self.inputFiltersText.text().strip().strip(",")]
+        return ",".join(f for f in filters if f)
+
+    def getScanText(self):
+        fieldOrderNames = {
+            "tt": "interlaced, top field first",
+            "bb": "interlaced, bottom field first",
+            "tb": "interlaced, bottom field first (swapped)",
+            "bt": "interlaced, top field first (swapped)",
+            "progressive": "progressive",
+        }
+        source = fieldOrderNames.get(self.videoFieldOrder, self.videoFieldOrder)
+        if self.videoFieldOrder in fieldOrderNames:
+            source += " (detected)" if self.videoFieldOrderSource == "detected" else " (flag)"
+        deinterlaceFilter = self.getDeinterlaceFilter()
+        result = f"progressive ({deinterlaceFilter.split('=')[0]})" if deinterlaceFilter else "unchanged"
+        return f"{source} -> {result}"
 
     def getInterpolationMultiplier(self, interpolateModelName):
         if interpolateModelName == "None" or not self.interpolateCheckBox.isChecked():
@@ -637,7 +665,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             hdrMode=hdrmode,
             overrideUpscaleScale=upscaleTimes,
             encoderCommand=self.EncoderCommand.text(),
-            inputFilters=self.inputFiltersText.text().strip(),
+            inputFilters=self.getInputFilters(),
         )
 
     def addToRenderQueue(self):
@@ -663,6 +691,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.pixelFMT = videoHandler.pixel_format
                 self.videoHDR = videoHandler.is_hdr
                 self.videoBitDepth = videoHandler.bit_depth
+                self.videoFieldOrder = videoHandler.field_order
+                self.videoFieldOrderSource = videoHandler.field_order_source
                 
 
                 # set output_path for checking
@@ -779,6 +809,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.pixelFMT = "Multi File"
             self.videoHDR = "Multi File"
             self.videoBitDepth = "Multi File"
+            self.videoFieldOrder = "Multi File"
+            self.videoFieldOrderSource = "flag"
         else:
                     
             videoHandler = VideoLoader(inputFile)
@@ -801,6 +833,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.pixelFMT = videoHandler.pixel_format
             self.videoHDR = videoHandler.is_hdr
             self.videoBitDepth = videoHandler.bit_depth
+            self.videoFieldOrder = videoHandler.field_order
+            self.videoFieldOrderSource = videoHandler.field_order_source
 
             self.inputFileText.setText(inputFile)
             self.outputFileText.setEnabled(True)
