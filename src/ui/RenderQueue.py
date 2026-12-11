@@ -34,6 +34,7 @@ class RenderOptions:
         isPreview: bool = False,
         overrideUpscaleScale: int | None = None,
         encoderCommand: str | None = None,
+        inputFilters: str | None = None,
     ):
         self._inputFile = inputFile
         self._outputPath = outputPath
@@ -63,6 +64,7 @@ class RenderOptions:
         self._isPreview = isPreview
         self._overrideUpscaleScale = overrideUpscaleScale
         self._encoderCommand = encoderCommand
+        self._inputFilters = inputFilters
 
     @property
     def inputFile(self):
@@ -286,6 +288,13 @@ class RenderOptions:
     @encoderCommand.setter
     def encoderCommand(self, value: str):
         self._encoderCommand = value
+
+    @property
+    def inputFilters(self):
+        return self._inputFilters
+    @inputFilters.setter
+    def inputFilters(self, value: str):
+        self._inputFilters = value
         
         
 

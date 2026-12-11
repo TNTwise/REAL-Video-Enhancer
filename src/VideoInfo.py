@@ -119,6 +119,14 @@ class RVEBackendWrapper:
         if bit_depth_str:
             return int(bit_depth_str.replace(" bit", ""))
         return 0
+
+    def get_field_order(self) -> str:
+        """Get field order: tt, bb, tb, bt (interlaced), progressive or unknown"""
+        return self._extract_value("Field Order") or "unknown"
+
+    def get_field_order_source(self) -> str:
+        """Get how the field order was found: detected (idet) or flag"""
+        return self._extract_value("Field Order Source") or "flag"
     
 
 class VideoLoader:
@@ -153,3 +161,5 @@ class VideoLoader:
         self.pixel_format = self.ffmpeg_info.get_pixel_format()
         self.is_hdr = self.ffmpeg_info.is_hdr()
         self.bit_depth = self.ffmpeg_info.get_bit_depth()
+        self.field_order = self.ffmpeg_info.get_field_order()
+        self.field_order_source = self.ffmpeg_info.get_field_order_source()

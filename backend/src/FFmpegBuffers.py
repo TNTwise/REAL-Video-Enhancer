@@ -41,6 +41,7 @@ class FFmpegRead(Buffer):
             color_transfer=None, 
             input_pixel_format: str | None = None,
             ffmpeg_path: str = "./bin/ffmpeg",
+            input_filters: str | None = None,
         ):
         
         self.inputFile = inputFile
@@ -61,6 +62,7 @@ class FFmpegRead(Buffer):
         self.input_pixel_format = input_pixel_format
         self.yuv420pMOD = self.input_pixel_format == "yuv420p" and not self.hdr_mode
         self.ffmpeg_path = ffmpeg_path
+        self.input_filters = input_filters.strip().strip(",") if input_filters else ""
         #self.yuv420pMOD = False
         if self.hdr_mode:
             self.inputFrameChunkSize = width * height * 6
@@ -87,6 +89,9 @@ class FFmpegRead(Buffer):
         ]
 
         filter_string = f"crop={self.width}:{self.height}:{self.borderX}:{self.borderY},scale=w=iw*sar:h=ih" #+ ":in_range=limited:out_range=full,format=yuv420p" if self.yuv420pMOD == "yuv420p" else "" # fix dar != sar
+        if self.input_filters:
+            # user filters run first, on the untouched source (e.g. deinterlacing)
+            filter_string = f"{self.input_filters},{filter_string}"
         #if not self.hdr_mode:
         #    if self.input_pixel_format == "yuv420p":
         #        filter_string += ":in_range=tv:out_range=pc" # color shifts a smidgen but helps with artifacts when converting yuv to raw

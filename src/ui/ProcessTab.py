@@ -550,6 +550,10 @@ class ProcessTab:
 
         ]
 
+        if renderOptions.inputFilters:
+            # "=" form so argparse never mistakes the value for an option
+            command += [f"--input_filters={renderOptions.inputFilters}"]
+
         if renderOptions.upscaleModelFile:
             modelPath = os.path.join(MODELS_PATH, renderOptions.upscaleModelFile)
             if renderOptions.upscaleModelArch == "custom":
