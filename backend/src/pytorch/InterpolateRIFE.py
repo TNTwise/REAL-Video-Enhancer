@@ -49,7 +49,7 @@ class InterpolateRifeTorch(BaseInterpolate):
         self.height = height
         self.device_type = device
         self.device: torch.device = TorchUtils.handle_device(device, gpu_id=gpu_id)
-        self.dtype = TorchUtils.handle_precision(dtype)
+        self.dtype = TorchUtils.handle_precision(dtype, backend=backend)
         self.backend = backend
         self.ceilInterpolateFactor = ceilInterpolateFactor
         self.dynamicScaledOpticalFlow = dynamicScaledOpticalFlow
@@ -294,8 +294,9 @@ class InterpolateRifeTorch(BaseInterpolate):
                 (
                     f"{os.path.basename(self.interpolateModel)}"
                     + f"_{dimensions}"
-                    + f"_{'fp16' if self.dtype == torch.float16 else 'fp32'}"
+                    + f"_{'bf16' if self.dtype == torch.bfloat16 else ('fp16' if self.dtype == torch.float16 else 'fp32')}"
                     + f"_scale-{self.scale}"
+                    + ("_gsnative" if trtHandler.grid_sampler_native() else "_gsdecomp")
                     + f"_{torch.cuda.get_device_name(self.device)}"
                     + f"_trt-{trtHandler.tensorrt_version}"
                     + f"_ensemble-{self.ensemble}"
@@ -387,11 +388,11 @@ class InterpolateRifeTorch(BaseInterpolate):
                             "backwarp_tenGrid": {2: dim_height, 3: dim_width},
                         }
                 
-                flownet_engine = trtHandler.build_engine(self.flownet, self.dtype, self.device, flownet_inputs, trt_engine_name=base_trt_engine_name, trt_multi_precision_engine=True, dynamic_shapes=flownet_dynamic_shapes,)
+                flownet_engine = trtHandler.build_engine(self.flownet, self.dtype, self.device, flownet_inputs, trt_engine_name=base_trt_engine_name, trt_multi_precision_engine=False, dynamic_shapes=flownet_dynamic_shapes,)
                 trtHandler.save_engine(flownet_engine, base_trt_engine_name, flownet_inputs)
                 TorchUtils.clear_cache()
                 if self.encode:
-                    encode_engine = trtHandler.build_engine(self.encode, self.dtype, self.device, encode_inputs, trt_engine_name=encode_trt_engine_name, trt_multi_precision_engine=True, dynamic_shapes=encode_dynamic_shapes,)
+                    encode_engine = trtHandler.build_engine(self.encode, self.dtype, self.device, encode_inputs, trt_engine_name=encode_trt_engine_name, trt_multi_precision_engine=False, dynamic_shapes=encode_dynamic_shapes,)
                     trtHandler.save_engine(encode_engine, encode_trt_engine_name, encode_inputs)
                 TorchUtils.clear_cache()
             self.flownet = trtHandler.load_engine(base_trt_engine_name)

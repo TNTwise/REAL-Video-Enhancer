@@ -118,7 +118,26 @@ class TorchTensorRTHandler:
     
     
 
+    @staticmethod
+    def grid_sampler_native() -> bool:
+        """
+        torch-tensorrt >= 2.13 (TensorRT 11) advertises native grid_sampler,
+        but on this app's RIFE / TRT 11 / Blackwell combo the native path
+        produced checkerboard / white-patch artifacts. We keep using the
+        decomposed path (which is known-good) unless explicitly enabled.
+        """
+        try:
+            major, minor, *_ = str(torch_tensorrt.__version__).split(".")
+            if (int(major), int(minor)) < (2, 13):
+                return False
+            return os.environ.get("RVE_TRT_NATIVE_GRIDSAMPLER", "0") == "1"
+        except Exception:
+            return False
+
     def grid_sample_decomp(self, exported_program):
+        if self.grid_sampler_native():
+            log("torch-tensorrt >= 2.13: using native grid_sampler support")
+            return exported_program
         from torch_tensorrt.dynamo.conversion.impl.grid import GridSamplerInterpolationMode
         GridSamplerInterpolationMode.update(
             {
@@ -127,6 +146,13 @@ class TorchTensorRTHandler:
                 2: trt.InterpolationMode.CUBIC,
             }
         )
+        try:
+            from torch._decomp import get_decompositions
+            exported_program = exported_program.run_decompositions(
+                get_decompositions([torch.ops.aten.grid_sampler_2d])
+            )
+        except Exception as e:
+            log("grid_sampler decomposition unavailable, skipping: " + str(e))
         return exported_program
 
     def check_engine_exists(self, trt_engine_name: str) -> bool:
