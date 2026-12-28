@@ -34,18 +34,19 @@ class PauseManager:
         self.prevState = None
         self.paused_shared_memory_id = paused_shared_memory_id
         if self.paused_shared_memory_id is not None:
-            try:
-                self.pausedSharedMemory = shared_memory.SharedMemory(
-                    name=self.paused_shared_memory_id
-                )
-            except FileNotFoundError:
-                log(f"FileNotFoundError! Creating new paused shared memory: {self.paused_shared_memory_id}")
-                self.pausedSharedMemory = shared_memory.SharedMemory(
-                    name=self.paused_shared_memory_id, create=True, size=1
-                )
+            while True:
+                try:
+                    self.pausedSharedMemory = shared_memory.SharedMemory(
+                        name=self.paused_shared_memory_id
+                    )
+                    break
+                except FileNotFoundError:
+                    log(f"Waiting for shared memory to be created: {self.paused_shared_memory_id}")
+                    time.sleep(0.5)
     def pause_manager(self):
         if self.paused_shared_memory_id is not None:
             return self.pausedSharedMemory.buf[0] == 1
+        return False
 
 class InformationWriteOut:
     def __init__(
@@ -134,6 +135,10 @@ class InformationWriteOut:
     def setFramesRendered(self, framesRendered: int):
         self.framesRendered = framesRendered
 
+    def update(self, preview_frame):
+        self.previewFrame = preview_frame
+        self.framesRendered += 1
+
     def stopWriting(self):
         self.stop = True
 
@@ -164,21 +169,23 @@ class InformationWriteOut:
                 self.realTimePrint(message)
                 if self.sharedMemoryID is not None and self.previewFrame is not None:
                     # Update the shared array
-                    if self.border_detect:
-                        padded_frame = padFrame(
-                            self.previewFrame,
-                            self.width,
-                            self.height,
-                            self.croppedOutputWidth,
-                            self.croppedOututHeight,
-                        )
-                        try:
-                            self.shm.buf[:self.sharedMemoryChunkSize] = bytes(padded_frame)
-                        except Exception:
-                            pass
-                    else:
-                        try:
-                            self.shm.buf[:self.sharedMemoryChunkSize] = bytes(self.previewFrame)
-                        except Exception:
-                            pass
+                    try:
+                        if self.border_detect:
+                            padded_frame = padFrame(
+                                self.previewFrame,
+                                self.width,
+                                self.height,
+                                self.croppedOutputWidth,
+                                self.croppedOututHeight,
+                            )
+                            frame_to_write = bytes(padded_frame)
+                        else:
+                            frame_to_write = (
+                                bytes(self.previewFrame)
+                                if type(self.previewFrame) is not bytes
+                                else self.previewFrame
+                            )
+                        self.shm.buf[:self.sharedMemoryChunkSize] = frame_to_write
+                    except Exception as e:
+                        log("Failed to write preview frame to shared memory: " + str(e))
             time.sleep(0.5) # setting this to a higher value will reduce the cpu usage, and increase fps
