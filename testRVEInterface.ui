@@ -5068,6 +5068,66 @@ QTabWidget::pane { /* The tab widget frame */
                           </layout>
                          </item>
                          <item>
+                          <layout class="QHBoxLayout" name="tensorRTGridSamplerSettingsContainer">
+                           <property name="spacing">
+                            <number>10</number>
+                           </property>
+                           <item>
+                            <widget class="QLabel" name="label_trt_grid_sampler">
+                             <property name="font">
+                              <font>
+                               <pointsize>12</pointsize>
+                              </font>
+                             </property>
+                             <property name="text">
+                              <string>TensorRT Grid Sampler</string>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QLabel" name="label_trt_grid_sampler_info">
+                             <property name="maximumSize">
+                              <size>
+                               <width>25</width>
+                               <height>25</height>
+                              </size>
+                             </property>
+                             <property name="toolTip">
+                              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;TensorRT Grid Sampler:&lt;/p&gt;&lt;p&gt; - Auto: Uses native grid_sampler on torch-tensorrt 2.13+ (TensorRT 11), decomposed on older stacks.&lt;/p&gt;&lt;p&gt; - Native: Native TensorRT grid_sampler (faster, may show artifacts on some stacks).&lt;/p&gt;&lt;p&gt; - Decomposed: Manual decomposition workaround for artifacts.&lt;/p&gt;&lt;p&gt;Changing this rebuilds the affected TensorRT engine.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                             </property>
+                             <property name="text">
+                              <string/>
+                             </property>
+                             <property name="pixmap">
+                              <pixmap resource="resources.qrc">:/icons/icons/info.svg</pixmap>
+                             </property>
+                             <property name="scaledContents">
+                              <bool>true</bool>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QComboBox" name="tensorrt_grid_sampler">
+                             <item>
+                              <property name="text">
+                               <string>auto</string>
+                              </property>
+                             </item>
+                             <item>
+                              <property name="text">
+                               <string>native</string>
+                              </property>
+                             </item>
+                             <item>
+                              <property name="text">
+                               <string>decomposed</string>
+                              </property>
+                             </item>
+                            </widget>
+                           </item>
+                          </layout>
+                         </item>
+                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_67">
                            <property name="spacing">
                             <number>10</number>

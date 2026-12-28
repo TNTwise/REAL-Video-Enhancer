@@ -168,6 +168,7 @@ class HandleApplication:
             sharedMemoryID=self.args.preview_shared_memory_id,
             trt_optimization_level=self.args.tensorrt_opt_profile,
             trt_dynamic_shapes=self.args.tensorrt_dynamic_shapes,
+            trt_grid_sampler=self.args.tensorrt_grid_sampler,
             override_upscale_scale=self.args.override_upscale_scale,
             UHD_mode=self.args.UHD_mode,
             drba=False,
@@ -260,7 +261,7 @@ class HandleApplication:
         )
         parser.add_argument(
             "--precision",
-            help="sets precision for model, (auto/float16/float32, default=auto)",
+            help="sets precision for model, (auto/float16/bfloat16/float32, default=auto)",
             default="auto",
         )
         parser.add_argument(
@@ -273,6 +274,12 @@ class HandleApplication:
             "--tensorrt_dynamic_shapes",
             help="Saves time by generating a dynamic engine so the tensorrt engine can be used with multiple resolutions.",
             action="store_true",
+        )
+        parser.add_argument(
+            "--tensorrt_grid_sampler",
+            help="TensorRT grid_sampler conversion path: auto (native on torch-tensorrt >= 2.13, decomposed otherwise), native, or decomposed.",
+            default="auto",
+            choices=["auto", "native", "decomposed"],
         )
         parser.add_argument(
             "--scene_detect_method",
