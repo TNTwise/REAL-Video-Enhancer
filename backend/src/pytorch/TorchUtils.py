@@ -164,11 +164,18 @@ class TorchUtils:
             # prefer bf16 on Ampere+ (sm_80+) GPUs: same speed as fp16 with
             # better dynamic range (no overflow on bright/HDR content)
             if backendDetect.get_bf16_support():
+                log(f"Precision resolved: bfloat16 for {precision}/{backend}")
                 return torch.bfloat16
-            return torch.float16 if backendDetect.get_half_precision() else torch.float32
+            if backendDetect.get_half_precision():
+                log(f"Precision resolved: float16 for {precision}/{backend}")
+                return torch.float16
+            log(f"Precision resolved: float32 for {precision}/{backend}")
+            return torch.float32
         if precision == "float32":
+            log(f"Precision resolved: float32 for {precision}/{backend}")
             return torch.float32
         if precision == "float16":
+            log(f"Precision resolved: float16 for {precision}/{backend}")
             return torch.float16
         if precision == "bfloat16":
             if backend == "tensorrt":
@@ -178,6 +185,7 @@ class TorchUtils:
                 log("TensorRT does not support bfloat16 engines, using float32 instead")
                 return torch.float32
             return torch.bfloat16
+        log(f"Precision resolved: float32 for {precision}/{backend}")
         return torch.float32
 
     @torch.inference_mode()

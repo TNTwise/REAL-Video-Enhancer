@@ -457,6 +457,7 @@ class FFmpegWrite(Buffer):
         self.startTime = time.time()
 
         exit_code: int = 0
+        frames_written = 0
         try:
             while True:
                 frame = self.writeQueue.get()
@@ -464,6 +465,7 @@ class FFmpegWrite(Buffer):
                     break
                 
                 self.writeProcess.stdin.buffer.write(frame)
+                frames_written += 1
 
             self.writeProcess.stdin.close()
             self.writeProcess.wait()
@@ -471,6 +473,13 @@ class FFmpegWrite(Buffer):
 
             renderTime = time.time() - self.startTime
             log(f"\nTime to complete render: {round(renderTime, 2)}")
+            if renderTime > 0:
+                log(
+                    "Performance summary: "
+                    f"ffmpeg_write_frames={frames_written} "
+                    f"end_to_end_write_s={renderTime:.2f} "
+                    f"avg_write_fps={frames_written / renderTime:.2f}"
+                )
             
         except Exception as e:
             log(str(e))
