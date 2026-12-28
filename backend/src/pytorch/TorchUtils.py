@@ -150,15 +150,33 @@ class TorchUtils:
         return torchdevice
 
     @staticmethod
-    def handle_precision(precision) -> torch.dtype:
+    def handle_precision(precision, backend: str = "pytorch") -> torch.dtype:
         log(f"Handling precision: {precision}")
         if precision == "auto":
+            if backend == "tensorrt":
+                # fp16 engines + fp16 warp are verified clean and fastest on
+                # TRT 11 (strict fp16, no mixed precision); fp32 fallback for
+                # GPUs without half support.
+                if backendDetect.get_half_precision():
+                    log("TensorRT backend: auto resolves to float16")
+                    return torch.float16
+                return torch.float32
+            # prefer bf16 on Ampere+ (sm_80+) GPUs: same speed as fp16 with
+            # better dynamic range (no overflow on bright/HDR content)
+            if backendDetect.get_bf16_support():
+                return torch.bfloat16
             return torch.float16 if backendDetect.get_half_precision() else torch.float32
         if precision == "float32":
             return torch.float32
         if precision == "float16":
             return torch.float16
         if precision == "bfloat16":
+            if backend == "tensorrt":
+                if backendDetect.get_half_precision():
+                    log("TensorRT does not support bfloat16 engines, using float16 instead")
+                    return torch.float16
+                log("TensorRT does not support bfloat16 engines, using float32 instead")
+                return torch.float32
             return torch.bfloat16
         return torch.float32
 
