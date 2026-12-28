@@ -3,7 +3,7 @@ name: build-prerelease
 on:
   pull_request:
     branches:
-      - main
+      - v2-main
   workflow_dispatch:
 
 env:
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: write-all  
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
       
       - name: Setup Distrobox
         run : |
@@ -77,13 +77,13 @@ jobs:
           tar czf backend-v${{ env.APP_VERSION }}.tar.gz backend/
 
       - name: Save Archive as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Linux-portable_x86_64.zip
           path: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Linux-portable_x86_64.zip
 
       - name: Save Archive as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: backend-v${{ env.APP_VERSION }}.tar.gz 
           path: backend-v${{ env.APP_VERSION }}.tar.gz 
@@ -93,7 +93,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     permissions: write-all  
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
 
       - name: Install Python in distrobox
         run : |
@@ -116,12 +116,8 @@ jobs:
           mv dist/ bin/
           zip -r REAL-Video-Enhancer-${{ env.APP_VERSION }}-Linux-portable_arm64.zip bin/
 
-      - name: compress backend
-        run: |
-          tar czf backend-v${{ env.APP_VERSION }}.tar.gz backend/
-
       - name: Save Archive as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Linux-portable_arm64.zip
           path: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Linux-portable_arm64.zip
@@ -133,10 +129,10 @@ jobs:
     runs-on: windows-2022
     permissions: write-all  
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
       
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: 3.12.9
           
@@ -161,13 +157,13 @@ jobs:
             mv REAL-Video-Enhancer-${{ env.APP_VERSION }}-Windows-Setup.exe REAL-Video-Enhancer-${{ env.APP_VERSION }}-Windows-Setup_x86_64.exe
 
       - name: Save Archive as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Windows-portable_x86_64.zip
           path: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Windows-portable_x86_64.zip
           
       - name: Save Archive as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Windows-Setup_x86_64.exe
           path: REAL-Video-Enhancer-${{ env.APP_VERSION }}-Windows-Setup_x86_64.exe
@@ -176,12 +172,14 @@ jobs:
     needs: [validate]
     runs-on: macos-15-intel
     permissions: write-all  
+    env:
+      HOMEBREW_NO_REQUIRE_TAP_TRUST: 1
     steps:
 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: 3.11.9
 
@@ -189,8 +187,10 @@ jobs:
 
         run: |
 
+          brew untap aws/tap || true
           brew install llvm@15
-          brew install pyside
+          brew link --overwrite llvm@15
+          brew install pyside@6
           python3 -m pip install -r requirements.txt
 
       - name: Build
@@ -202,7 +202,7 @@ jobs:
           zip -r REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_x86_64.zip dist/REAL-Video-Enhancer/
 
       - name: Save Archive as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_x86_64.zip
           path: REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_x86_64.zip
@@ -212,18 +212,21 @@ jobs:
     runs-on: macos-14
 
     permissions: write-all  
+    env:
+      HOMEBREW_NO_REQUIRE_TAP_TRUST: 1
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
 
       - name: Set up Python
 
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
 
         with:
           python-version: 3.11.9
 
       - name: Install Python Dependencies
         run: |
+          brew untap aws/tap || true
           brew install pyside@6
           python3 -m pip install -r requirements.txt
 
@@ -238,7 +241,7 @@ jobs:
           zip -r REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_arm64.zip dist/REAL-Video-Enhancer/
 
       - name: Save Archive as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_arm64.zip
           path: REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_arm64.zip
@@ -249,7 +252,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Generate version and tag
@@ -280,7 +283,7 @@ jobs:
           wget https://dl.flathub.org/repo/appstream/io.github.tntwise.REAL-Video-Enhancer.flatpakref
           
       - name: Create Release and Upload Release Asset
-        uses: softprops/action-gh-release@v1        
+        uses: softprops/action-gh-release@v3
         with:
           name: REAL Video Enhancer ${{ env.APP_VERSION }} Pre-Release
           tag_name: RVE-${{ env.APP_VERSION }}
