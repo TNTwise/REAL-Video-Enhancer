@@ -171,6 +171,29 @@ class Frame:
             np_frame = (np.clip(np_frame.astype(np.float32) / 65535.0, 0, 1) * 255).astype(np.uint8)
         return np_frame
 
+    def get_np_sdr_resized(self, target_width: int, target_height: int):
+        """
+        Get the frame as a small SDR numpy array (uint8) resized to the target
+        dimensions. If a GPU tensor is available the downscale happens on the
+        GPU so only the small result is transferred back to the CPU.
+        """
+        if self._tensor is not None:
+            resized = _torch_utils.resize_tensor(
+                self._tensor, target_width, target_height
+            )
+            return (
+                resized.squeeze(0)
+                .permute(1, 2, 0)
+                .clamp(0.0, 1.0)
+                .mul(255.0)
+                .to(_torch.uint8)
+                .contiguous()
+                .cpu()
+                .numpy()
+            )
+        np_frame = self.get_np_sdr()
+        return resize_image_np(np_frame, target_width, target_height)
+
     
     def clone(self) -> "Frame":
         new_frame = Frame(
