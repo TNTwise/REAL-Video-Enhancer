@@ -92,7 +92,7 @@ class UpscalePytorch:
     ):
         self.torchUtils = TorchUtils(width=width, height=height,hdr_mode=hdr_mode,device_type=device)  
         device = self.torchUtils.handle_device(device, gpu_id=gpu_id)
-        self.dtype = self.torchUtils.handle_precision(precision)
+        self.dtype = self.torchUtils.handle_precision(precision, backend=backend)
         self.tile_pad = tile_pad
         self.device = device
         self.videoWidth = width
@@ -192,7 +192,7 @@ class UpscalePytorch:
                 self.trt_engine_name = os.path.join(
                     (
                         f"{os.path.basename(self.modelPath)}"
-                        + f"_{'fp16' if self.dtype == torch.float16 else 'fp32'}"
+                        + f"_{'bf16' if self.dtype == torch.bfloat16 else ('fp16' if self.dtype == torch.float16 else 'fp32')}"
                         + f"_{torch.cuda.get_device_name(self.device)}"
                         + f"_trt-{trtHandler.tensorrt_version}"
                         + f"_torch_tensorrt-{trtHandler.torch_tensorrt_version}"
@@ -239,6 +239,11 @@ class UpscalePytorch:
                             self.trt_engine_name,
                             example_inputs=self.tensorrt_example_inputs,
                         )
+                        self.torchUtils.clear_cache()
+                        try:
+                            torch._dynamo.reset()
+                        except AttributeError:
+                            pass
 
                     except Exception as e:
                         if dynamic_shapes is not None:

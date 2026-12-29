@@ -537,6 +537,8 @@ class ProcessTab:
             f" {renderOptions.encoderCommand} ",
             "--tensorrt_opt_profile",
             f"{self.settings.settings['tensorrt_optimization_level']}",
+            "--tensorrt_grid_sampler",
+            f"{self.settings.settings.get('tensorrt_grid_sampler', 'auto')}",
             "--pause_shared_memory_id",
             f"{PAUSED_STATE_SHARED_MEMORY_ID}",
             "--ncnn_gpu_id",

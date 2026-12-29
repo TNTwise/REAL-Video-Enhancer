@@ -4955,7 +4955,7 @@ QTabWidget::pane { /* The tab widget frame */
                               </size>
                              </property>
                              <property name="toolTip">
-                              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Precision:&lt;/p&gt;&lt;p&gt; - Auto: Defaults to float16 if the GPU is supported (RTX 20 series and up)&lt;/p&gt;&lt;p&gt; - Float16: Faster inference and less VRAM usage.&lt;/p&gt;&lt;p&gt; - Float32: Slower inference and more VRAM usage, supported on more GPUS.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Precision:&lt;/p&gt;&lt;p&gt; - Auto: Uses bfloat16 on Ampere+/RTX 30-series and newer GPUs, float16 elsewhere.&lt;/p&gt;&lt;p&gt; - Float16: Faster inference and less VRAM usage.&lt;/p&gt;&lt;p&gt; - Bfloat16: Same speed as float16 on RTX 30-series and newer, with better dynamic range (avoids overflow on bright/HDR content).&lt;/p&gt;&lt;p&gt; - Float32: Slower inference and more VRAM usage, supported on more GPUs.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                              </property>
                              <property name="text">
                               <string/>
@@ -4983,6 +4983,11 @@ QTabWidget::pane { /* The tab widget frame */
                              <item>
                               <property name="text">
                                <string>float32</string>
+                              </property>
+                             </item>
+                             <item>
+                              <property name="text">
+                               <string>bfloat16</string>
                               </property>
                              </item>
                             </widget>
@@ -5056,6 +5061,66 @@ QTabWidget::pane { /* The tab widget frame */
                              <item>
                               <property name="text">
                                <string>5</string>
+                              </property>
+                             </item>
+                            </widget>
+                           </item>
+                          </layout>
+                         </item>
+                         <item>
+                          <layout class="QHBoxLayout" name="tensorRTGridSamplerSettingsContainer">
+                           <property name="spacing">
+                            <number>10</number>
+                           </property>
+                           <item>
+                            <widget class="QLabel" name="label_trt_grid_sampler">
+                             <property name="font">
+                              <font>
+                               <pointsize>12</pointsize>
+                              </font>
+                             </property>
+                             <property name="text">
+                              <string>TensorRT Grid Sampler</string>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QLabel" name="label_trt_grid_sampler_info">
+                             <property name="maximumSize">
+                              <size>
+                               <width>25</width>
+                               <height>25</height>
+                              </size>
+                             </property>
+                             <property name="toolTip">
+                              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;TensorRT Grid Sampler:&lt;/p&gt;&lt;p&gt; - Auto: Uses native grid_sampler on torch-tensorrt 2.13+ (TensorRT 11), decomposed on older stacks.&lt;/p&gt;&lt;p&gt; - Native: Native TensorRT grid_sampler (faster, may show artifacts on some stacks).&lt;/p&gt;&lt;p&gt; - Decomposed: Manual decomposition workaround for artifacts.&lt;/p&gt;&lt;p&gt;Changing this rebuilds the affected TensorRT engine.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                             </property>
+                             <property name="text">
+                              <string/>
+                             </property>
+                             <property name="pixmap">
+                              <pixmap resource="resources.qrc">:/icons/icons/info.svg</pixmap>
+                             </property>
+                             <property name="scaledContents">
+                              <bool>true</bool>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QComboBox" name="tensorrt_grid_sampler">
+                             <item>
+                              <property name="text">
+                               <string>auto</string>
+                              </property>
+                             </item>
+                             <item>
+                              <property name="text">
+                               <string>native</string>
+                              </property>
+                             </item>
+                             <item>
+                              <property name="text">
+                               <string>decomposed</string>
                               </property>
                              </item>
                             </widget>
@@ -5831,7 +5896,7 @@ color: red;
                             </size>
                            </property>
                            <property name="toolTip">
-                            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;PyTorch Version&lt;/span&gt;&lt;/p&gt;&lt;p&gt;- This is the version downloaded&lt;/p&gt;&lt;p&gt;- 2.6: Supports older CUDA enabled GPUs&lt;/p&gt;&lt;p&gt;- 2.8: Supports all RTX cards, faster and recomended.&lt;/p&gt;&lt;p&gt;- 2.9: Experimental.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;PyTorch Version&lt;/span&gt;&lt;/p&gt;&lt;p&gt;- This is the version downloaded&lt;/p&gt;&lt;p&gt;- 2.15 (CUDA 13.2): Newest. Best for RTX 50-series (Blackwell) and newer GPUs. Pairs with torch-tensorrt 2.15 and TensorRT 11.4.&lt;/p&gt;&lt;p&gt;- 2.13 (CUDA 13): Best for RTX 50-series (Blackwell) and newer GPUs. Pairs with TensorRT 11.0. Recommended. (Requires Turing/RTX 20-series or newer, or CUDA 12.x driver on older cards)&lt;/p&gt;&lt;p&gt;- 2.9 (CUDA 13): All RTX 20-40 series. Good all-rounder.&lt;/p&gt;&lt;p&gt;- 2.8 (CUDA 12.9): All RTX cards.&lt;/p&gt;&lt;p&gt;- 2.6 (CUDA 11.8): Supports older CUDA-enabled GPUs (GTX 10/16-series, V100, older). Use this if newer versions fail to load on your GPU.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                            </property>
                            <property name="toolTipDuration">
                             <number>0</number>

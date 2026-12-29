@@ -128,6 +128,12 @@ class SettingsTab:
                 self.parent.tensorrt_optimization_level.currentText(),
             )
         )
+        self.parent.tensorrt_grid_sampler.currentIndexChanged.connect(
+            lambda: self.settings.writeSetting(
+                "tensorrt_grid_sampler",
+                self.parent.tensorrt_grid_sampler.currentText(),
+            )
+        )
         self.parent.preview_enabled.stateChanged.connect(
             lambda: self.settings.writeSetting(
                 "preview_enabled",
@@ -300,6 +306,9 @@ class SettingsTab:
         self.parent.tensorrt_optimization_level.setCurrentText(
             self.settings.settings["tensorrt_optimization_level"]
         )
+        self.parent.tensorrt_grid_sampler.setCurrentText(
+            self.settings.settings["tensorrt_grid_sampler"]
+        )
         self.parent.encoder.setCurrentText(self.settings.settings["encoder"])
         self.parent.audio_encoder.setCurrentText(
             self.settings.settings["audio_encoder"]
@@ -397,6 +406,7 @@ class Settings:
         self.defaultSettings = {
             "precision": "auto",
             "tensorrt_optimization_level": "3",
+            "tensorrt_grid_sampler": "auto",
             "dynamic_tensorrt_engine": "False",
             "encoder": "libx264",
             "video_encoder_speed": "medium",
@@ -418,13 +428,14 @@ class Settings:
             "auto_border_cropping": "False",
             "video_container": "mkv",
             "video_pixel_format": "yuv420p",
-            "pytorch_version": "2.9.0",
+            "pytorch_version": "2.13.0",
             "pytorch_backend": "CUDA",
             "auto_hdr_mode": "True",
         }
         self.allowedSettings = {
-            "precision": ("auto", "float32", "float16"),
+            "precision": ("auto", "float32", "float16", "bfloat16"),
             "tensorrt_optimization_level": ("0", "1", "2", "3", "4", "5"),
+            "tensorrt_grid_sampler": ("auto", "native", "decomposed"),
             "dynamic_tensorrt_engine": ("True", "False"),
             "encoder": (
                 "libx264",
@@ -464,7 +475,7 @@ class Settings:
             "auto_border_cropping": ("True", "False"),
             "video_container": ("mkv", "mp4", "mov", "webm", "avi"),
             "video_pixel_format": "ANY",
-            "pytorch_version": ("2.9.0", "2.8.0", "2.6.0"),
+            "pytorch_version": ("2.15.0", "2.13.0", "2.9.0", "2.8.0", "2.6.0"),
             "pytorch_backend": "ANY",
             "auto_hdr_mode": ("True", "False"),
         }

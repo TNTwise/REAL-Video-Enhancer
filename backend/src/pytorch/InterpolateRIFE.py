@@ -37,6 +37,7 @@ class InterpolateRifeTorch(BaseInterpolate):
         gpu_id: int = 0,
         # trt options
         trt_optimization_level: int = 5,
+        trt_grid_sampler: str = "auto",
         hdr_mode: bool = False,
         trt_static_shape: bool = False,
         
@@ -49,10 +50,11 @@ class InterpolateRifeTorch(BaseInterpolate):
         self.height = height
         self.device_type = device
         self.device: torch.device = TorchUtils.handle_device(device, gpu_id=gpu_id)
-        self.dtype = TorchUtils.handle_precision(dtype)
+        self.dtype = TorchUtils.handle_precision(dtype, backend=backend)
         self.backend = backend
         self.ceilInterpolateFactor = ceilInterpolateFactor
         self.dynamicScaledOpticalFlow = dynamicScaledOpticalFlow
+        self.trt_grid_sampler = trt_grid_sampler
         
         if width <= 3840 and height <= 3840 and (width > 1920 or height > 1920):
             self.trt_min_shape = ([1920, height] if height < width else [width, 1920]) if width < 1920 or height < 1920 else [1920, 1920]
@@ -74,7 +76,25 @@ class InterpolateRifeTorch(BaseInterpolate):
             trt_static_shape = True
 
         self.trt_static_shape = trt_static_shape
-        
+
+        if backend == "tensorrt":
+            if self.trt_static_shape:
+                log(f"TensorRT engine shapes: static {width}x{height}")
+            else:
+                opt_w, opt_h = self.trt_opt_shape
+                log(
+                    f"TensorRT engine shapes: video {width}x{height}, "
+                    f"opt {opt_w}x{opt_h}, "
+                    f"min {self.trt_min_shape[0]}x{self.trt_min_shape[1]}, "
+                    f"max {self.trt_max_shape[0]}x{self.trt_max_shape[1]}"
+                )
+                if opt_w != width or opt_h != height:
+                    log(
+                        f"WARNING: video resolution {width}x{height} does not match "
+                        f"TRT opt shape {opt_w}x{opt_h}. Performance may be suboptimal. "
+                        f"Consider a custom engine at your resolution or static shapes."
+                    )
+
         self.CompareNet = None
         self.frame0 = None
         self.encode0 = None
@@ -275,6 +295,13 @@ class InterpolateRifeTorch(BaseInterpolate):
             trtHandler = TorchTensorRTHandler(
                 model_parent_path=os.path.dirname(self.interpolateModel),
                 trt_optimization_level=self.trt_optimization_level,
+                grid_sampler_mode=self.trt_grid_sampler,
+            )
+            grid_sampler_resolved = trtHandler.grid_sampler_native()
+            log(
+                f"TensorRT: grid_sampler mode={trtHandler.grid_sampler_mode} "
+                f"resolved={'native' if grid_sampler_resolved else 'decomposed'} "
+                f"(torch-tensorrt={trtHandler.torch_tensorrt_version})"
             )
 
             if self.trt_static_shape:
@@ -294,8 +321,9 @@ class InterpolateRifeTorch(BaseInterpolate):
                 (
                     f"{os.path.basename(self.interpolateModel)}"
                     + f"_{dimensions}"
-                    + f"_{'fp16' if self.dtype == torch.float16 else 'fp32'}"
+                    + f"_{'bf16' if self.dtype == torch.bfloat16 else ('fp16' if self.dtype == torch.float16 else 'fp32')}"
                     + f"_scale-{self.scale}"
+                    + ("_gsnative" if grid_sampler_resolved else "_gsdecomp")
                     + f"_{torch.cuda.get_device_name(self.device)}"
                     + f"_trt-{trtHandler.tensorrt_version}"
                     + f"_ensemble-{self.ensemble}"
@@ -387,11 +415,11 @@ class InterpolateRifeTorch(BaseInterpolate):
                             "backwarp_tenGrid": {2: dim_height, 3: dim_width},
                         }
                 
-                flownet_engine = trtHandler.build_engine(self.flownet, self.dtype, self.device, flownet_inputs, trt_engine_name=base_trt_engine_name, trt_multi_precision_engine=True, dynamic_shapes=flownet_dynamic_shapes,)
+                flownet_engine = trtHandler.build_engine(self.flownet, self.dtype, self.device, flownet_inputs, trt_engine_name=base_trt_engine_name, trt_multi_precision_engine=False, dynamic_shapes=flownet_dynamic_shapes,)
                 trtHandler.save_engine(flownet_engine, base_trt_engine_name, flownet_inputs)
                 TorchUtils.clear_cache()
                 if self.encode:
-                    encode_engine = trtHandler.build_engine(self.encode, self.dtype, self.device, encode_inputs, trt_engine_name=encode_trt_engine_name, trt_multi_precision_engine=True, dynamic_shapes=encode_dynamic_shapes,)
+                    encode_engine = trtHandler.build_engine(self.encode, self.dtype, self.device, encode_inputs, trt_engine_name=encode_trt_engine_name, trt_multi_precision_engine=False, dynamic_shapes=encode_dynamic_shapes,)
                     trtHandler.save_engine(encode_engine, encode_trt_engine_name, encode_inputs)
                 TorchUtils.clear_cache()
             self.flownet = trtHandler.load_engine(base_trt_engine_name)

@@ -90,6 +90,7 @@ class TorchTensorRTHandler:
         debug: bool = False,
         trt_optimization_level: int = 3,
         trt_workspace_size: int = 0,
+        grid_sampler_mode: str = "auto",
         
     ):
         self.tensorrt_version = trt.__version__  # can just grab version from here instead of importing trt and torch trt in all related files
@@ -100,6 +101,10 @@ class TorchTensorRTHandler:
         self.optimization_level = trt_optimization_level
         self.debug = debug
         self.model_parent_path = model_parent_path
+        self.grid_sampler_mode = str(grid_sampler_mode or "auto").lower()
+        if self.grid_sampler_mode not in ("auto", "native", "decomposed"):
+            log(f"Unknown TensorRT grid_sampler mode '{grid_sampler_mode}', using auto")
+            self.grid_sampler_mode = "auto"
         # clear previous tensorrt models
         cleared_models = False
         if os.path.exists(self.model_parent_path):
@@ -118,7 +123,53 @@ class TorchTensorRTHandler:
     
     
 
+    def grid_sampler_supported(self) -> bool:
+        """Whether this torch-tensorrt build supports native grid_sampler conversion."""
+        try:
+            major, minor, *_ = str(torch_tensorrt.__version__).split(".")
+            return (int(major), int(minor)) >= (2, 13)
+        except Exception:
+            return False
+
+    def grid_sampler_native(self) -> bool:
+        """
+        Resolve whether RIFE TensorRT compilation uses the native grid_sampler.
+
+        Modes:
+        - auto: native on torch-tensorrt >= 2.13 (TRT 11), decomposed on older stacks
+        - native: prefer native when supported, otherwise fall back to decomposed
+        - decomposed: always use the decomposed workaround
+
+        RVE_TRT_DECOMPOSE_GRIDSAMPLER=1 always forces the decomposed path for debugging.
+        """
+        supported = self.grid_sampler_supported()
+        if os.environ.get("RVE_TRT_DECOMPOSE_GRIDSAMPLER", "0") == "1":
+            return False
+        if self.grid_sampler_mode == "decomposed":
+            return False
+        if self.grid_sampler_mode == "native":
+            if not supported:
+                log(
+                    "TensorRT: native grid_sampler requires torch-tensorrt >= 2.13 "
+                    f"(found {self.torch_tensorrt_version}); using decomposed path"
+                )
+            return supported
+        # auto
+        return supported
+
     def grid_sample_decomp(self, exported_program):
+        if self.grid_sampler_native():
+            log(
+                f"TensorRT: using native grid_sampler (mode={self.grid_sampler_mode}, "
+                f"torch-tensorrt={self.torch_tensorrt_version})"
+            )
+            return exported_program
+        reason = (
+            "RVE_TRT_DECOMPOSE_GRIDSAMPLER=1"
+            if os.environ.get("RVE_TRT_DECOMPOSE_GRIDSAMPLER", "0") == "1"
+            else f"mode={self.grid_sampler_mode}, torch-tensorrt={self.torch_tensorrt_version}"
+        )
+        log(f"TensorRT: using decomposed grid_sampler ({reason})")
         from torch_tensorrt.dynamo.conversion.impl.grid import GridSamplerInterpolationMode
         GridSamplerInterpolationMode.update(
             {
@@ -127,6 +178,13 @@ class TorchTensorRTHandler:
                 2: trt.InterpolationMode.CUBIC,
             }
         )
+        try:
+            from torch._decomp import get_decompositions
+            exported_program = exported_program.run_decompositions(
+                get_decompositions([torch.ops.aten.grid_sampler_2d])
+            )
+        except Exception as e:
+            log("grid_sampler decomposition unavailable, skipping: " + str(e))
         return exported_program
 
     def check_engine_exists(self, trt_engine_name: str) -> bool:
@@ -157,6 +215,12 @@ class TorchTensorRTHandler:
             f"Building TensorRT engine {os.path.basename(trt_engine_name)}. This may take a while...",
             file=sys.stderr,
         )
+        log(
+            "TensorRT: grid_sampler mode="
+            f"{self.grid_sampler_mode} resolved="
+            f"{'native' if self.grid_sampler_native() else 'decomposed'} "
+            f"(torch-tensorrt={self.torch_tensorrt_version})"
+        )
         
         with suppress_stdout_stderr():
             exported_program = nnmodule_to_dynamo(model, example_inputs, dynamic_shapes=dynamic_shapes)
@@ -183,6 +247,17 @@ class TorchTensorRTHandler:
             f"TensorRT engine built in {time.time() - start_time:.2f} seconds.",
             file=sys.stderr,
         )
+        try:
+            if torch.cuda.is_available():
+                free, total = torch.cuda.mem_get_info()
+                log(
+                    "TensorRT engine build memory: "
+                    f"gpu_used {(total - free) / (1024 ** 3):.2f} GiB, "
+                    f"torch_peak_allocated {torch.cuda.max_memory_allocated() / (1024 ** 3):.2f} GiB, "
+                    f"torch_peak_reserved {torch.cuda.max_memory_reserved() / (1024 ** 3):.2f} GiB"
+                )
+        except Exception:
+            pass
         TorchUtils.clear_cache()
         return model_trt
 
