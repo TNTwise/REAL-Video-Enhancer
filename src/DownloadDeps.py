@@ -399,6 +399,8 @@ class DownloadDependencies:
                     # torch-tensorrt pins a specific TensorRT API level per torch release
                     if torch_version.startswith("2.13"):
                         trt_ver = "11.0.0.114"  # torch-tensorrt 2.13 -> TensorRT 11.0
+                    elif torch_version.startswith("2.15"):
+                        trt_ver = "11.4.0.106"  # torch-tensorrt 2.15 -> TensorRT 11.4 (requires >=11.4,<11.5)
                     else:
                         trt_ver = "10.12.0.36"
                     trt_cuda = "cu13" if trt_ver.startswith("11.") else "cu12"
